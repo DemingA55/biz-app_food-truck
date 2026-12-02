@@ -100,28 +100,32 @@ def generate_charts(sales):
     plt.show()
 
 
-    # Prepare data for the line chart
-    transaction_numbers = []
-    sale_totals = []
-
-    transaction_number = 1
+    # Add up revenue for each sale date.
+    daily_revenue = {}
 
     for sale in sales:
-        transaction_numbers.append(transaction_number)
-        sale_totals.append(sale["total"])
+        sale_date = sale["date"]
 
-        transaction_number += 1
+        if sale_date != "":
+            if sale_date not in daily_revenue:
+                daily_revenue[sale_date] = 0
 
-    # Create the line chart
-    plt.figure()
-    plt.plot(transaction_numbers, sale_totals, marker="o")
+            daily_revenue[sale_date] += sale["total"]
 
-    plt.title("Revenue by Transaction")
-    plt.xlabel("Transaction Number")
+    if len(daily_revenue) == 0:
+        print("No dated sales to chart.")
+        return
+
+    sale_dates = sorted(daily_revenue)
+    revenue_totals = []
+
+    for sale_date in sale_dates:
+        revenue_totals.append(daily_revenue[sale_date])
+
+    plt.figure(figsize=(10, 4))
+    plt.plot(sale_dates, revenue_totals, marker="o")
+    plt.title(f"Revenue by Day ({sale_dates[0]} to {sale_dates[-1]})")
+    plt.xlabel("Sale Date")
     plt.ylabel("Revenue ($)")
-
-    plt.savefig("revenue_by_transaction.png")
+    plt.savefig("revenue_by_day.png")
     plt.show()
-
-
-    print("Charts saved successfully!")

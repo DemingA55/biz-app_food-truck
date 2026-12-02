@@ -50,24 +50,25 @@ def load_inventory():
 
 # Loads previous sales transactions from the CSV file
 def load_sales():
-    """Reads sales.csv and loads previous transactions into the sales list"""
+    """Reads sales.csv and loads previous transactions into the sales list."""
 
     with open("sales.csv", "r") as file:
         reader = csv.reader(file)
         next(reader)
 
         for row in reader:
-            if len(row) == 4:
-                item = row[0]
-                quantity = int(row[1])
-                price = float(row[2])
-                total = float(row[3])
+            if len(row) == 4 or len(row) == 5:
+                sale_date = ""
+
+                if len(row) == 5:
+                    sale_date = row[4]
 
                 sale = {
-                    "item": item,
-                    "quantity": quantity,
-                    "price": price,
-                    "total": total
+                    "item": row[0],
+                    "quantity": int(row[1]),
+                    "price": float(row[2]),
+                    "total": float(row[3]),
+                    "date": sale_date
                 }
 
                 sales.append(sale)
@@ -75,19 +76,20 @@ def load_sales():
 
 # Saves sales transactions to the CSV file
 def save_sales():
-    """Writes the sales list to sales.csv"""
+    """Writes the sales list to sales.csv."""
 
     with open("sales.csv", "w") as file:
         writer = csv.writer(file)
 
-        writer.writerow(["item", "quantity", "price", "total"])
+        writer.writerow(["item", "quantity", "price", "total", "date"])
 
         for sale in sales:
             writer.writerow([
                 sale["item"],
                 sale["quantity"],
                 sale["price"],
-                sale["total"]
+                sale["total"],
+                sale["date"]
             ])
 
 
@@ -142,6 +144,25 @@ def record_sale():
         else:
             print("Invalid quantity. Please try again.")
 
+    # Ask for the sale date until it matches YYYY-MM-DD or the user cancels.
+    while True:
+        sale_date = input("Enter sale date (YYYY-MM-DD or B to cancel): ").strip()
+
+        if sale_date.lower() == "b":
+            print("Sale canceled.")
+            return
+
+        date_parts = sale_date.split("-")
+
+        if len(date_parts) == 3:
+            year, month, day = date_parts
+
+            if len(year) == 4 and len(month) == 2 and len(day) == 2:
+                if year.isdecimal() and month.isdecimal() and day.isdecimal():
+                    break
+
+        print("Invalid date format. Please enter a date like 2026-12-02.")
+
     # Calculate the sale
     price = inventory[existing_item]["price"]
     total = price * quantity
@@ -151,9 +172,10 @@ def record_sale():
         "item": existing_item,
         "quantity": quantity,
         "price": price,
-        "total": total
+        "total": total,
+        "date": sale_date
     }
-
+    
     # Add the transaction to the sales list
     sales.append(sale)
 
@@ -268,7 +290,21 @@ def update_inventory():
 
     else:
         item = item.title()
-        print(f"{item} is not currently in inventory.")
+        
+        while True:
+            add_item = input(
+                f"{item} is not currently in inventory. "
+                "Do you want to add this item? (Y/N): "
+            ).strip().lower()
+
+            if add_item == "y":
+                break
+
+            if add_item == "n":
+                print("Item addition canceled.")
+                return
+
+            print("Invalid option. Please enter Y or N.")
 
         # Get the price
         while True:
@@ -304,7 +340,7 @@ def update_inventory():
         print(f"Quantity: {new_quantity}")
 
         while True:
-            confirm = input("Add this item? (Y/N): ").lower().strip()
+            confirm = input("Save this item? (Y/N): ").lower().strip()
 
             if confirm == "y":
                 inventory[item] = {
