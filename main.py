@@ -1,18 +1,3 @@
-# main functions
-
-
-# Code to run is below:
-# cd C:\Users\asher\Desktop\Food_truck_app
-# python main.py  
-"""
-Remember: For all future commits, you only need these three commands:
-
-git add .
-git commit -m "Describe your changes"
-git push
-
-"""                        
-
 import reports
 import big_sky_bites
 import simulation
