@@ -3,6 +3,30 @@ import csv
 inventory = {}
 sales = []
 
+# Checks that the price is between one cent and the menu price limit.
+def valid_price(price_text):
+    """Checks that the price is between one cent and the menu price limit."""
+    
+    if price_text.replace(".", "", 1).isdecimal():
+        price_parts = price_text.split(".")
+
+        if len(price_parts) == 2 and len(price_parts[1]) > 2:
+            return False
+
+        return 0.01 <= float(price_text) <= 100
+
+    return False
+
+
+# Checks that a quantity is a whole number from 0 to 1,000.
+def valid_quantity(quantity_text):
+    """Checks that a quantity is a whole number from 0 to 1,000."""
+
+    if len(quantity_text) <= 4 and quantity_text.isdecimal():
+        return int(quantity_text) <= 1000
+
+    return False
+
 
 # Loads food items from the inventory CSV file
 def load_inventory():
@@ -94,13 +118,16 @@ def record_sale():
 
     # Ask how many items were sold
     while True:
-        quantity_input = input("Enter quantity sold (or B to cancel): ").strip()
+        quantity_input = input(
+            f"How many of '{existing_item}' did you sell? "
+            "(Enter quantity sold or B to cancel): "
+        ).strip()
 
         if quantity_input.lower() == "b":
             print("Sale canceled.")
             return
 
-        elif quantity_input.isdigit():
+        elif valid_quantity(quantity_input):
             quantity = int(quantity_input)
 
             if quantity <= 0:
@@ -139,6 +166,7 @@ def record_sale():
     print(f"Quantity: {quantity}")
     print(f"Total: ${total:.2f}")
     print(f"Remaining inventory: {inventory[existing_item]['quantity']}\n")
+    input("Press 'Enter' to return to the main menu...")
 
 
 # Saves the current inventory to the CSV file
@@ -170,21 +198,23 @@ def view_inventory():
 def update_inventory():
     """Allows the user to add or update food items"""
 
-    item = input("Enter food item name (or B to go back): ").strip()
+    while True:
+        item = input("Enter food item name (or B to go back): ").strip()
 
-    if item.lower() == "b":
-        return
+        if item.lower() == "b":
+            return
 
-    if item == "":
-        print("Please enter a food item name.")
-        return
+        existing_item = ""
 
-    existing_item = ""
+        for name in inventory:
+            if name.lower() == item.lower():
+                existing_item = name
+                break
 
-    for name in inventory:
-        if name.lower() == item.lower():
-            existing_item = name
+        if existing_item != "" or item.replace(" ", "").isalpha():
             break
+
+        print("Invalid food item name. Use letters and spaces only.")
 
     if existing_item != "":
         print(f"{existing_item} already exists in inventory.")
@@ -192,11 +222,15 @@ def update_inventory():
         print("1. Change Price")
         print("2. Change Quantity")
 
-        choice = input("Enter 1 or 2: ")
+        choice = input("Enter 1 or 2 (or B to cancel): ").strip().lower()
 
-        while choice != "1" and choice != "2":
-            print("Invalid option. Please try again.")
-            choice = input("Enter 1 or 2: ")
+        while choice != "1" and choice != "2" and choice != "b":
+            print("Invalid option. Please enter 1, 2, or B.")
+            choice = input("Enter 1 or 2 (or B to cancel): ").strip().lower()
+
+        if choice == "b":
+            print("Update canceled.")
+            return
 
         if choice == "1":
 
@@ -207,13 +241,13 @@ def update_inventory():
                     print("Update canceled.")
                     return
 
-                elif new_price.replace(".", "", 1).isdigit():
+                elif valid_price(new_price):
                     inventory[existing_item]["price"] = float(new_price)
                     print("Price updated successfully!")
                     break
 
                 else:
-                    print("Invalid price. Please try again.")
+                    print("Enter a price from $0.01 to $100.00, using up to two decimal places.")
 
         elif choice == "2":
 
@@ -224,15 +258,16 @@ def update_inventory():
                     print("Update canceled.")
                     return
 
-                elif new_quantity.isdigit():
+                elif valid_quantity(new_quantity):
                     inventory[existing_item]["quantity"] = int(new_quantity)
                     print("Quantity updated successfully!")
                     break
 
                 else:
-                    print("Invalid quantity. Please try again.")
+                    print("Enter a whole number from 0 to 1,000.")
 
     else:
+        item = item.title()
         print(f"{item} is not currently in inventory.")
 
         # Get the price
@@ -243,11 +278,11 @@ def update_inventory():
                 print("Item addition canceled.")
                 return
 
-            elif new_price.replace(".", "", 1).isdigit():
+            elif valid_price(new_price):
                 break
 
             else:
-                print("Invalid price. Please try again.")
+                print("Enter a price from $0.01 to $100.00, using up to two decimal places.")
 
         # Get the quantity
         while True:
@@ -257,11 +292,11 @@ def update_inventory():
                 print("Item addition canceled.")
                 return
 
-            elif new_quantity.isdigit():
+            elif valid_quantity(new_quantity):
                 break
 
             else:
-                print("Invalid quantity. Please try again.")
+                print("Enter a whole number from 0 to 1,000.")
 
         # Confirm the new item
         print(f"\nItem: {item}")

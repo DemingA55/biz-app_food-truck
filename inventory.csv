@@ -1,7 +1,8 @@
 item,price,quantity
-Taco,4.5,12
-Burrito,8.0,11
-Quesadilla,6.5,25
+Taco,4.5,100
+Burrito,8.0,100
+Quesadilla,6.5,100
 Salad,7.0,100
-Cookie,2.0,40
-Beans,7.85,20
+Cookie,2.0,100
+Beans,7.85,100
+Nachos,2.0,100
